@@ -7,33 +7,7 @@ import {
   FaYoutube,
 } from 'react-icons/fa6';
 import { SWAHILIPOT_SOCIALS } from '@/data/socialLinks';
-
-const ARTICLE_PATH = '/news/piw-2026-global-partnerships-launch';
-const PIW_TICKETS_URL = 'https://www.pwaniinnovationweek.com/tickets';
-const PIW_DEALS_DEN_URL = 'https://www.pwaniinnovationweek.com/#deal-rooms';
-const PGT_TICKETS_URL = 'https://soldoutafrica.com/pwani-gat-talent';
-
-const TICKER_ITEMS = [
-  { text: 'PIW 2026: 26th to 31st October, Mombasa', to: ARTICLE_PATH },
-  {
-    text: '🎟️ Tickets are live — grab your PIW 2026 pass now',
-    href: PIW_TICKETS_URL,
-  },
-  {
-    text: '12,000 young people trained across Kwale, Kilifi and Mombasa',
-    to: ARTICLE_PATH,
-  },
-  {
-    text: 'Deals Den: apply as an innovator or investor for PIW 2026',
-    href: PIW_DEALS_DEN_URL,
-  },
-  {
-    text: '🎤 Pwani Got Talent closing concert, 31st October — get your pass',
-    href: PGT_TICKETS_URL,
-  },
-  { text: 'Celebrating 10 years of Swahilipot', to: ARTICLE_PATH },
-  { text: '#PIW2026', to: ARTICLE_PATH },
-];
+import { useFeaturedArticles } from '@/hooks/useMedia';
 
 const SOCIALS = [
   { icon: FaYoutube, href: SWAHILIPOT_SOCIALS.youtube, label: 'YouTube' },
@@ -47,79 +21,73 @@ const SOCIALS = [
   },
 ];
 
-const NewsTicker = () => (
-  <div
-    className='news-ticker relative flex w-full items-stretch bg-[#1b1f68] text-white overflow-hidden border-b border-white/10'
-    role='region'
-    aria-label='Pwani Innovation Week news'
-  >
-    {/* Fixed label */}
-    <div className='flex items-center gap-2 bg-[#f28c00] px-3 md:px-4 shrink-0 z-10'>
-      <span className='relative flex h-2 w-2'>
-        <span className='animate-ping absolute inline-flex h-full w-full rounded-full bg-white/70' />
-        <span className='relative inline-flex h-2 w-2 rounded-full bg-white' />
-      </span>
-      <span className='text-[11px] md:text-xs font-bold uppercase tracking-widest whitespace-nowrap'>
-        PIW 2026
-      </span>
-    </div>
+const NewsTicker = () => {
+  const { data: articles = [] } = useFeaturedArticles(5);
+  // Even count so the -50% loop is seamless; enough copies that a few headlines still fill wide screens
+  const copies = articles.length ? 2 * Math.ceil(6 / articles.length) : 0;
 
-    {/* Scrolling strip */}
-    <div className='relative flex-1 overflow-hidden'>
-      <div className='animate-news-ticker flex w-max items-center'>
-        {[0, 1].map((copy) => (
-          <div
-            key={copy}
-            className='flex items-center'
-            aria-hidden={copy === 1}
-          >
-            {TICKER_ITEMS.map((item, i) => (
-              <span key={`${copy}-${i}`} className='flex items-center'>
-                {item.href ? (
-                  <a
-                    href={item.href}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    className='whitespace-nowrap py-2 text-xs md:text-sm text-white/90 hover:text-white transition-colors'
-                    tabIndex={copy === 1 ? -1 : 0}
-                  >
-                    {item.text}
-                  </a>
-                ) : (
+  return (
+    <div
+      className='news-ticker relative flex min-h-8 md:min-h-9 w-full items-stretch bg-[#1b1f68] text-white overflow-hidden border-b border-white/10'
+      role='region'
+      aria-label='Featured news'
+    >
+      {/* Fixed label */}
+      <div className='flex items-center gap-2 bg-[#00aeef] px-3 md:px-4 shrink-0 z-10'>
+        <span className='relative flex h-2 w-2'>
+          <span className='animate-ping absolute inline-flex h-full w-full rounded-full bg-white/70' />
+          <span className='relative inline-flex h-2 w-2 rounded-full bg-white' />
+        </span>
+        <span className='text-[11px] md:text-xs font-bold uppercase tracking-widest whitespace-nowrap'>
+          Featured News
+        </span>
+      </div>
+
+      {/* Scrolling strip */}
+      <div className='relative flex-1 overflow-hidden'>
+        <div className='animate-news-ticker flex w-max items-center'>
+          {Array.from({ length: copies }, (_, copy) => (
+            <div
+              key={copy}
+              className='flex items-center'
+              aria-hidden={copy > 0}
+            >
+              {articles.map((article) => (
+                <span key={article.slug} className='flex items-center'>
                   <Link
-                    to={item.to}
+                    to={`/news/${article.slug}`}
                     className='whitespace-nowrap py-2 text-xs md:text-sm text-white/90 hover:text-white transition-colors'
-                    tabIndex={copy === 1 ? -1 : 0}
+                    tabIndex={copy > 0 ? -1 : 0}
                   >
-                    {item.text}
+                    {article.title}
                   </Link>
-                )}
-                <span className='px-5 text-[#f28c00] text-[9px]' aria-hidden>
-                  ●
+                  <span className='px-5 text-[#00aeef] text-[9px]' aria-hidden>
+                    ●
+                  </span>
                 </span>
-              </span>
-            ))}
-          </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Official socials */}
+      <div className='hidden md:flex items-center gap-3 px-4 border-l border-white/15 shrink-0 z-10'>
+        {SOCIALS.map(({ icon: Icon, href, label }) => (
+          <a
+            key={label}
+            href={href}
+            target='_blank'
+            rel='noopener noreferrer'
+            aria-label={`Swahilipot FM on ${label}`}
+            className='text-white/70 hover:text-[#00aeef] transition-colors'
+          >
+            <Icon className='h-3.5 w-3.5' />
+          </a>
         ))}
       </div>
     </div>
-
-    {/* Official socials */}
-    <div className='hidden md:flex items-center gap-3 px-4 border-l border-white/15 shrink-0 z-10'>
-      {SOCIALS.map(({ icon: Icon, href, label }) => (
-        <a
-          key={label}
-          href={href}
-          target='_blank'
-          rel='noopener noreferrer'
-          aria-label={`Swahilipot FM on ${label}`}
-          className='text-white/70 hover:text-[#f28c00] transition-colors'
-        >
-          <Icon className='h-3.5 w-3.5' />
-        </a>
-      ))}
-    </div>
-  </div>
-);
+  );
+};
 
 export default NewsTicker;

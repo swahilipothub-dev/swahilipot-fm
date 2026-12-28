@@ -204,7 +204,7 @@
     }
   }
 
-  /* Classic left-to-right passing news strip for the PIW ticker */
+  /* Classic left-to-right passing news strip for the featured news ticker */
   .animate-news-ticker {
     animation: news-ticker 45s linear infinite;
   }
